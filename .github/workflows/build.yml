@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o PitchTrack-project.zip -d proj
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p proj/android assembleRelease --no-daemon
+      - run: cp proj/android/app/build/outputs/apk/release/app-release.apk PitchTrack.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PitchTrack-apk
+          path: PitchTrack.apk
